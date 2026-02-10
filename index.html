@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBI Clerk Mock Series - Dashboard</title>
+    <style>
+        :root {
+            --easy: #27ae60;
+            --medium: #f39c12;
+            --hard: #e74c3c;
+            --primary: #1a73e8;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
+        header { text-align: center; margin-bottom: 30px; }
+        
+        .container { max-width: 800px; margin: auto; }
+        
+        .section-title { 
+            font-size: 1.2rem; font-weight: bold; margin: 25px 0 15px; 
+            padding-bottom: 5px; border-bottom: 2px solid #ddd;
+        }
+
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); 
+            gap: 15px; 
+        }
+
+        .mock-card {
+            background: white;
+            padding: 20px;
+            text-align: center;
+            text-decoration: none;
+            color: #333;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s, background 0.2s;
+            border-top: 4px solid var(--primary);
+        }
+
+        .mock-card:hover { transform: translateY(-3px); background: #f8f9fa; }
+        .mock-card span { display: block; font-size: 0.75rem; color: #777; margin-top: 5px; }
+
+        /* Status indicator from localStorage */
+        .completed { border-top-color: var(--easy); }
+        .completed::after { content: " ✅"; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>SBI Clerk 2026</h1>
+        <p>Quantitative Aptitude Mock Series</p>
+    </header>
+
+    <div class="section-title">Practice Tests</div>
+    <div id="mock-grid" class="grid">
+        </div>
+</div>
+
+<script src="data.js"></script>
+
+<script>
+    const grid = document.getElementById('mock-grid');
+    
+    // Check localStorage for progress
+    const progress = JSON.parse(localStorage.getItem('examProgress') || '{}');
+
+    // Object.keys(mockData) gets ["1", "2", "3"...] from your data.js
+    Object.keys(mockData).forEach(id => {
+        const card = document.createElement('a');
+        
+        // This links to your single quiz.html engine with a query parameter
+        card.href = `quiz.html?id=${id}`;
+        card.className = 'mock-card';
+        
+        // Add "Completed" styling if user has finished it
+        if(progress[id]) {
+            card.classList.add('completed');
+        }
+
+        card.innerHTML = `
+            Mock ${id}
+            <span>35 Qs | 20 Min</span>
+        `;
+        
+        grid.appendChild(card);
+    });
+</script>
+
+</body>
+</html>

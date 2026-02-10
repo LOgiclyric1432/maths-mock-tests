@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Results</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f9; padding: 20px; line-height: 1.6; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .score-box { text-align: center; padding: 20px; border-bottom: 2px solid #eee; margin-bottom: 20px; }
+        .score { font-size: 3rem; color: #1a73e8; font-weight: bold; }
+        .stats { display: flex; justify-content: space-around; margin-bottom: 30px; }
+        .stat-item { text-align: center; }
+        .stat-item span { display: block; font-size: 1.2rem; font-weight: bold; }
+        
+        .review-item { padding: 15px; border-bottom: 1px solid #eee; margin-bottom: 10px; }
+        .q-text { font-weight: bold; margin-bottom: 10px; }
+        .ans-row { display: flex; gap: 20px; font-size: 0.9rem; }
+        .correct { color: #27ae60; font-weight: bold; }
+        .wrong { color: #d93025; font-weight: bold; }
+        .btn { display: inline-block; padding: 10px 20px; background: #1a73e8; color: white; text-decoration: none; border-radius: 5px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="score-box">
+        <h2>Your Final Score</h2>
+        <div class="score" id="total-score">0.00</div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-item">Correct<span id="correct-count" style="color: #27ae60;">0</span></div>
+        <div class="stat-item">Wrong<span id="wrong-count" style="color: #d93025;">0</span></div>
+        <div class="stat-item">Skipped<span id="skipped-count" style="color: #7f8c8d;">0</span></div>
+    </div>
+
+    <div id="review-section">
+        <h3>Question Review</h3>
+        </div>
+
+    <center><a href="index.html" class="btn">Back to Dashboard</a></center>
+</div>
+
+<script>
+    const data = JSON.parse(sessionStorage.getItem('lastResult'));
+
+    if (!data) {
+        window.location.href = 'index.html';
+    }
+
+    let correct = 0;
+    let wrong = 0;
+    let skipped = 0;
+
+    const reviewContainer = document.getElementById('review-section');
+
+    data.questions.forEach((q, i) => {
+        const userAns = data.userAnswers[i];
+        const isCorrect = userAns === q.correct;
+        const isSkipped = userAns === null;
+
+        if (isSkipped) skipped++;
+        else if (isCorrect) correct++;
+        else wrong++;
+
+        // Create Review HTML
+        const item = document.createElement('div');
+        item.className = 'review-item';
+        item.innerHTML = `
+            <div class="q-text">Q${i+1}: ${q.text}</div>
+            <div class="ans-row">
+                <div class="${isCorrect ? 'correct' : 'wrong'}">
+                    Your Answer: ${isSkipped ? 'Skipped' : q.options[userAns]}
+                </div>
+                <div class="correct">
+                    Correct Answer: ${q.options[q.correct]}
+                </div>
+            </div>
+        `;
+        reviewContainer.appendChild(item);
+    });
+
+    // SBI Marking: 1 mark for correct, -0.25 for wrong
+    const finalScore = (correct * 1) - (wrong * 0.25);
+    document.getElementById('total-score').innerText = finalScore.toFixed(2);
+    document.getElementById('correct-count').innerText = correct;
+    document.getElementById('wrong-count').innerText = wrong;
+    document.getElementById('skipped-count').innerText = skipped;
+</script>
+
+</body>
+</html>
